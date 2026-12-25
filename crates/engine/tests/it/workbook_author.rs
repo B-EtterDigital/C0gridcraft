@@ -25,6 +25,15 @@ fn new_workbook_stamps_the_configured_user_name_at_creation() {
 }
 
 #[test]
+fn a_new_workbook_has_no_author_until_somebody_sets_a_name() {
+    let mut session = Session::new();
+    let new = session.new_workbook();
+    assert_eq!(session.documents()[new].wb.props.author, "");
+    let saved = io::save_bytes(&session.documents()[new].wb, "new.xlsx").unwrap();
+    assert_eq!(io::open_bytes("new.xlsx", &saved).unwrap().0.props.author, "");
+}
+
+#[test]
 fn opening_and_resaving_preserves_the_existing_workbook_author() {
     // An existing XLSX has its own author metadata.
     let mut source = Workbook::new();

@@ -451,12 +451,15 @@ impl Default for StatusBarStats {
     }
 }
 
+/// The user name before anybody sets one (it signs comments).
+pub const DEFAULT_USER_NAME: &str = "GridCraft User";
+
 impl Default for Prefs {
     fn default() -> Self {
         Prefs {
             enter_direction: "down".into(),
             autocomplete: true,
-            user_name: "GridCraft User".into(),
+            user_name: DEFAULT_USER_NAME.into(),
             default_font: gridcraft_model::DEFAULT_FONT.into(),
             default_font_size: gridcraft_model::DEFAULT_FONT_SIZE,
             sheets_in_new_workbook: 1,
@@ -642,7 +645,10 @@ impl Session {
     pub fn new_workbook(&mut self) -> usize {
         let n = (1..).find(|n| !self.docs.iter().any(|d| d.title == format!("Book{n}") && d.path.is_none())).unwrap_or(1);
         let mut wb = Workbook::new();
-        wb.props.author = self.prefs.user_name.clone();
+        // A name nobody set says nothing about who wrote the file: it stays out of it.
+        if self.prefs.user_name != DEFAULT_USER_NAME {
+            wb.props.author = self.prefs.user_name.clone();
+        }
         for _ in 1..self.prefs.sheets_in_new_workbook.clamp(1, 255) {
             let name = wb.next_sheet_name();
             wb.sheets.push(Arc::new(gridcraft_model::Sheet::new(name)));
